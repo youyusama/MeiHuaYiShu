@@ -1,458 +1,175 @@
-<!DOCTYPE html>
-<html lang="zh">
-
+<!doctype html>
+<html lang="zh-CN" class="ink">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>梅花易数</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" type="text/css"
-        rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js"
-        type="application/javascript"></script>
-    <style>
-        body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .block {
-            margin: 1em 1.5em;
-            text-align: center;
-        }
-
-        .hex {
-            font-size: 2em;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.2em;
-        }
-
-        .hex small {
-            font-size: 0.5em;
-            color: #999;
-            line-height: 1;
-        }
-
-        a {
-            color: #333;
-        }
-
-        .explain {
-            max-width: 1000px;
-            margin: 1em auto;
-            text-align: left;
-            /*border-top: 1px solid #dfdfdf;*/
-        }
-
-        .accordion-item {
-            margin: auto 20px;
-        }
-
-        .type {
-            font-size: 1.5em;
-            line-height: 2em;
-        }
-
-        table {
-            margin: 2em auto;
-            text-align: center;
-        }
-
-        table td {
-            padding: 0.5em;
-        }
-
-        .hexagram-name {
-            font-size: 0.95em;
-            color: #555;
-            white-space: nowrap;
-        }
-
-        .red {
-            color: #b70e0e;
-        }
-
-        .green {
-            color: #0e8b0e;
-        }
-
-        .center {
-            text-align: center;
-            display: block;
-            margin: auto;
-        }
-
-        u {
-            font-family: Input, Consolas, 'Courier New', Courier, monospace;
-            overflow-wrap: break-word;
-        }
-
-        .urlDisplay {
-            max-width: 500px;
-            background-color: #4f954f;
-        }
-
-        .accordion {
-            width: 100%;
-        }
-
-        .thing-type-explain-item {
-            border: 1px solid #dfdfdf;
-            margin: 0 20px;
-            max-width: 1000px;
-            padding: 1em 2em 0.3em;
-            border-radius: calc(.25rem - 1px);
-        }
-
-        .time-display {
-            width: min(1000px, calc(100% - 40px));
-            margin: 0 auto 1.5em;
-            padding: 1em 1.25em;
-            border: 1px solid #dfdfdf;
-            border-radius: calc(.25rem - 1px);
-            background: linear-gradient(180deg, #fbfbfb 0%, #f4f4f4 100%);
-        }
-
-        .time-display p {
-            margin: 0.25em 0;
-            text-align: center;
-        }
-
-        .time-display .time-label {
-            color: #666;
-        }
-
-        .time-display .time-value {
-            font-family: Input, Consolas, 'Courier New', Courier, monospace;
-        }
-
-        .mode-picker {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            width: min(1000px, calc(100% - 40px));
-            margin: 0 auto 1.25rem;
-        }
-
-        .mode-picker label {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            cursor: pointer;
-        }
-
-        .actions-row {
-            align-items: end;
-        }
-
-        .button-group {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            margin: 1em 1.5em;
-        }
-
-        .inline-field {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .inline-field label {
-            margin: 0;
-            white-space: nowrap;
-        }
-
-        .inline-field .form-select {
-            min-width: 112px;
-        }
-
-        .divination-detail {
-            width: min(1000px, calc(100% - 40px));
-            margin: 1rem auto 0;
-            padding: 1em 1.25em;
-            border: 1px solid #dfdfdf;
-            border-radius: calc(.25rem - 1px);
-            background-color: #fafafa;
-        }
-
-        .divination-detail p {
-            margin: 0.35em 0;
-        }
-
-        .saved-cases {
-            width: min(1000px, calc(100% - 40px));
-            margin: 2rem auto 0;
-        }
-
-        .saved-case-item {
-            border: 1px solid #dfdfdf;
-            border-radius: calc(.25rem - 1px);
-            padding: 0.5em 0.7em;
-            margin: 0 auto 0.45rem;
-            background-color: #fff;
-            width: fit-content;
-            max-width: 100%;
-        }
-
-        .saved-case-head {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .saved-case-meta {
-            color: #666;
-            font-size: 0.92em;
-            white-space: nowrap;
-        }
-
-        .saved-case-actions {
-            display: flex;
-            gap: 0.35rem;
-            flex-wrap: wrap;
-        }
-
-        .saved-case-line {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .saved-case-text {
-            flex: 0 1 420px;
-            max-width: 420px;
-            min-width: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .saved-case-empty {
-            border: 1px dashed #cfcfcf;
-            border-radius: calc(.25rem - 1px);
-            padding: 1rem;
-            text-align: center;
-            color: #666;
-            background-color: #fcfcfc;
-        }
-
-        .saved-cases-pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .result-tools {
-            width: min(1000px, calc(100% - 40px));
-            margin: 1rem auto 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .result-tools label {
-            white-space: nowrap;
-        }
-
-        .result-tools .form-control {
-            min-width: 320px;
-            max-width: 560px;
-        }
-
-        .thing-type-header {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .thing-type-header .form-select {
-            width: auto;
-            min-width: 120px;
-        }
-
-        .hex small.wx-wood {
-            color: #07e930;
-        }
-
-        .hex small.wx-fire {
-            color: #d30505;
-        }
-
-        .hex small.wx-earth {
-            color: #8b6d03;
-        }
-
-        .hex small.wx-metal {
-            color: #ef9104;
-        }
-
-        .hex small.wx-water {
-            color: #2e83f6;
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>梅花易数 · 起卦</title>
+    <script>
+        // 在绘制首屏前恢复选择，浏览器禁用存储时使用水墨疏梅。
+        try {
+            const theme = localStorage.getItem('meihua_theme');
+            if (['ink', 'jade', 'night'].includes(theme)) document.documentElement.className = theme;
+        } catch {}
+    </script>
+    <link rel="stylesheet" href="./css/style.css">
+    <!-- 普通脚本按依赖顺序执行，也支持直接打开本地 HTML。 -->
+    <script defer src="./js/calendar.js"></script>
+    <script defer src="./js/meihua.js"></script>
+    <script defer src="./js/prompt.js"></script>
+    <script defer src="./js/app.js"></script>
+    <script defer src="./js/scenes.js"></script>
 </head>
-
 <body>
-    <br>
-    <div class="container mt-3">
-        <h1>梅花易数起卦工具</h1>
-    </div>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="palette" viewBox="0 0 24 24">
+            <path d="M12 3a9 9 0 0 0 0 18c2.7 0 1.8-2.3 1.2-3.4-.8-1.6.2-2.6 1.8-2.6h2a4 4 0 0 0 4-4c0-4.6-4.5-8-9-8Z"/>
+            <path d="M7 13h.1M9 8h.1M14 7.5h.1M17.5 11h.1" stroke-width="2.8"/>
+        </symbol>
+        <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h12m4 0h2M3 18h3m4 0h11M9 4v4m7 2v4m-9 2v4"/></symbol>
+        <symbol id="dice" viewBox="0 0 24 24">
+            <rect x="2.5" y="10.5" width="11" height="11" rx="2"/><path d="m7 8 5-5a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-5 5"/>
+            <path d="M6 18h.05M10 14h.05M15 9h.05" stroke-width="2.6"/>
+        </symbol>
+        <symbol id="orbit" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="4.5" r="2"/><circle cx="6.5" cy="19.5" r="2"/>
+            <path d="M3.5 16A9 9 0 0 1 14 2.8M20.5 8A9 9 0 0 1 10 21.2"/>
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+        <symbol id="mark" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4Z"/></symbol>
+        <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></symbol>
+        <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+        <symbol id="history" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4M11 8h5m-5 4h4"/></symbol>
+        <symbol id="steps" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+        <symbol id="event" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4Zm4 5h8m-8 4h5"/></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+        <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    </svg>
 
-    <hr>
-    <div class="time-display">
-        <p><span class="time-label">公历</span> <span class="time-value" id="solar-time"></span></p>
-        <p><span class="time-label">农历</span> <span class="time-value" id="lunar-time"></span></p>
-    </div>
-    <div class="mode-picker">
-        <label for="mode-time">
-            <input type="radio" name="divination-mode" id="mode-time" value="time" checked>
-            <span>时间起卦</span>
-        </label>
-        <label for="mode-manual">
-            <input type="radio" name="divination-mode" id="mode-manual" value="manual">
-            <span>手动起卦</span>
-        </label>
-        <label for="mode-random">
-            <input type="radio" name="divination-mode" id="mode-random" value="random">
-            <span>随机起卦</span>
-        </label>
-    </div>
-    <div class="container">
-        <div class="block inline-field" id="main-up-block">
-            <label for="main_up">上卦</label>
-            <select class="form-select" name="main_up" id="main_up">
-                <option value="111">☰ 乾</option>
-                <option value="011">☱ 兑</option>
-                <option value="101">☲ 离</option>
-                <option value="001">☳ 震</option>
-                <option value="110">☴ 巽</option>
-                <option value="010">☵ 坎</option>
-                <option value="100">☶ 艮</option>
-                <option value="000">☷ 坤</option>
-            </select>
+    <canvas class="landscape" aria-hidden="true"></canvas>
+    <header class="mast">
+        <h1>
+            <span class="jade-mark" aria-hidden="true"></span>
+            <svg class="orbit" aria-hidden="true"><use href="#orbit"/></svg>
+            梅花易数<span class="seal" aria-hidden="true">心易</span>
+        </h1>
+        <div class="toolbar">
+            <button type="button" class="library" data-open="history-dialog" aria-label="卦例簿">
+                <svg aria-hidden="true"><use href="#history"/></svg><span>卦例簿</span>
+            </button>
+            <label class="theme-picker" title="切换风格">
+                <svg aria-hidden="true"><use href="#palette"/></svg>
+                <select id="theme-select" aria-label="切换风格">
+                    <option value="ink">水墨疏梅</option>
+                    <option value="jade">青瓷双栏</option>
+                    <option value="night">月夜观象</option>
+                </select>
+                <svg aria-hidden="true"><use href="#down"/></svg>
+            </label>
         </div>
-        <div class="block inline-field" id="main-down-block">
-            <label for="main_down">下卦</label>
-            <select class="form-select" name="main_down" id="main_down">
-                <option value="111">☰ 乾</option>
-                <option value="011">☱ 兑</option>
-                <option value="101">☲ 离</option>
-                <option value="001">☳ 震</option>
-                <option value="110">☴ 巽</option>
-                <option value="010">☵ 坎</option>
-                <option value="100">☶ 艮</option>
-                <option value="000">☷ 坤</option>
-            </select>
-        </div>
-        <div class="block inline-field" id="change-block">
-            <label for="change">动爻</label>
-            <select class="form-select" name="change" id="change">
-                <option value="0">上爻</option>
-                <option value="1">五爻</option>
-                <option value="2">四爻</option>
-                <option value="3">三爻</option>
-                <option value="4">二爻</option>
-                <option value="5" selected>初爻</option>
-            </select>
-        </div>
-    </div>
-    <div class="container actions-row">
-        <div class="button-group">
-            <button type="button" class="btn btn-dark" onclick="排盘();"><i
-                    class="bi bi-bar-chart-steps me-2"></i>起卦</button>
-            <button type="button" class="btn btn-outline-dark" id="save-case" onclick="saveCurrentCase();" hidden><i
-                    class="bi bi-bookmark-plus me-2"></i>保存卦例</button>
-        </div>
-    </div>
-    <div class="divination-detail" id="divination-detail" hidden></div>
-    <br>
-    <div class="container" id="result" hidden>
-        <!-- <div class="block">
-            <p>主</p>
-            <div id="main_hex"></div>
-        </div>
-        <div class="block">
-            <p>互</p>
-            <div id="mutual_hex"></div>
-        </div>
-        <div class="block">
-            <p>变</p>
-            <div id="changed_hex"></div>
-        </div> -->
-        <table>
-            <tr>
-                <th></th>
-                <th>主卦</th>
-                <th>互卦</th>
-                <th>变卦</th>
-            </tr>
-            <tr class="up">
-                <td id="type"></td>
-                <td id="main_hex"></td>
-                <td id="mutual_hex"></td>
-                <td id="changed_hex"></td>
-            </tr>
-            <tr class="down">
-                <td id="type"></td>
-                <td id="main_hex"></td>
-                <td id="mutual_hex"></td>
-                <td id="changed_hex"></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td id="main_name" class="hexagram-name"></td>
-                <td id="mutual_name" class="hexagram-name"></td>
-                <td id="changed_name" class="hexagram-name"></td>
-            </tr>
-        </table>
-    </div>
-    <div class="result-tools" id="result-tools" hidden>
-        <label for="asked-thing">所问之事</label>
-        <input type="text" class="form-control" id="asked-thing" placeholder="请输入更具体的问题，例如：近期跳槽能否成功？">
-        <button type="button" class="btn btn-outline-dark" id="copy-prompt" onclick="copyAnalysisPrompt();"><i
-                class="bi bi-clipboard-check me-2"></i>复制提示词</button>
-    </div>
-    <!-- <div class="container">
-        <div class="block">
-            <p id="main_live"></p>
-        </div>
-        <div class="block">
-            <p id="mutual_live"></p>
-        </div>
-        <div class="block">
-            <p id="changed_live"></p>
-        </div>
-    </div> -->
-    <br>
+    </header>
+    <main class="desk">
+        <section class="settings" aria-label="起卦">
+            <div class="moment">
+                <canvas class="hills" aria-hidden="true"></canvas>
+                <span id="solar-time"></span>
+                <span id="clock-time"></span>
+                <span id="lunar-time"></span>
+                <span id="hour-name"></span>
+            </div>
+            <div class="method">
+                <h2>起卦方式</h2>
+                <div class="pick" role="radiogroup" aria-label="起卦方式">
+                    <label>
+                        <input type="radio" name="divination-mode" id="mode-time" value="time" checked>
+                        <svg aria-hidden="true"><use href="#clock"/></svg>时间<span>起卦</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="divination-mode" id="mode-manual" value="manual">
+                        <svg aria-hidden="true"><use href="#sliders"/></svg>手动<span>起卦</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="divination-mode" id="mode-random" value="random">
+                        <svg aria-hidden="true"><use href="#dice"/></svg>随机<span>起卦</span>
+                    </label>
+                </div>
+                <div class="choices" hidden>
+                    <label>上卦<select name="main_up" id="main_up"></select></label>
+                    <label>下卦<select name="main_down" id="main_down"></select></label>
+                    <label>动爻<select name="change" id="change"></select></label>
+                </div>
+                <label class="question" for="asked-thing">
+                    <span>所问之事</span>
+                    <input type="text" id="asked-thing" placeholder="记下想问的事（选填）" autocomplete="off">
+                </label>
+                <div class="action">
+                    <canvas class="dial" width="520" height="520" aria-hidden="true"></canvas>
+                    <button type="button" class="cast" id="cast">起卦<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+                </div>
+            </div>
+        </section>
 
-    <div class="block explain" id="thing-type-explain">
-        <div class="thing-type-header mb-3">
-            <strong>事件辅助</strong>
-            <select class="form-select" name="thing-type" id="thing-type">
+        <section class="analysis" aria-label="卦象和解读">
+            <nav class="reading" aria-label="卦象资料">
+                <span class="current"><svg aria-hidden="true"><use href="#layers"/></svg>卦象</span>
+                <button type="button" data-open="process-dialog" disabled>
+                    <svg aria-hidden="true"><use href="#steps"/></svg>起卦过程
+                </button>
+                <button type="button" data-open="guide-dialog" disabled>
+                    <svg aria-hidden="true"><use href="#book"/></svg>万物类象
+                </button>
+                <button type="button" data-open="thing-type-explain">
+                    <svg aria-hidden="true"><use href="#event"/></svg><span id="event-label">事件辅助</span>
+                </button>
+                <button type="button" class="library" data-open="history-dialog">
+                    <svg aria-hidden="true"><use href="#history"/></svg>卦例簿
+                </button>
+            </nav>
+            <div id="before-cast">
+                <div class="trigrams" aria-hidden="true"></div>
+                <p id="mode-hint"></p>
+            </div>
+            <div id="result" hidden>
+                <div class="caption">
+                    <div class="caption-text">
+                        <h2>卦象</h2>
+                        <span id="cast-info"></span>
+                    </div>
+                    <div id="result-tools" aria-live="polite">
+                        <button type="button" id="save-case">
+                            <svg aria-hidden="true"><use href="#mark"/></svg><span>保存卦例</span>
+                        </button>
+                        <button type="button" id="copy-prompt">
+                            <svg aria-hidden="true"><use href="#copy"/></svg><span>复制提示词</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="result-view" aria-live="polite">
+                    <div class="triad"></div>
+                    <div class="relation"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="history-dialog" aria-labelledby="history-title">
+        <header><h2 id="history-title">本地卦例</h2></header>
+        <div id="saved-cases-list"></div>
+    </dialog>
+    <dialog id="prompt-dialog" aria-labelledby="prompt-title">
+        <header><h2 id="prompt-title">复制提示词</h2></header>
+        <p>浏览器未允许自动复制，请手动复制下方已选中的提示词。</p>
+        <textarea readonly aria-label="分析提示词" rows="12"></textarea>
+    </dialog>
+    <dialog id="process-dialog" aria-labelledby="process-title">
+        <header><h2 id="process-title">起卦过程</h2></header>
+        <div id="divination-detail"></div>
+    </dialog>
+    <dialog id="thing-type-explain" aria-labelledby="event-title">
+        <header>
+            <h2 id="event-title">事件辅助</h2>
+            <select name="thing-type" id="thing-type" aria-label="所问事件">
                 <option value="0">无</option>
                 <option value="1">天时</option>
                 <option value="2">人事</option>
@@ -473,9 +190,9 @@
                 <option value="17">官讼</option>
                 <option value="18">坟墓</option>
             </select>
-        </div>
+        </header>
         <div class="thing-type-explain-item">
-            <div id="thing-0"><!--保持空--></div>
+            <div id="thing-0">选择事件类型可查阅对应原文。未填写所问之事时，复制提示词将使用所选的事件类型。</div>
             <div id="thing-1">
                 <p>凡占天时，不分体用，全观诸卦，详推五行。离多主晴，坎多主雨，坤乃阴晦，乾主晴明，震多则春夏雷轰，巽多则四时风冽，艮多则久雨必晴，兑多则不雨亦阴。夏占离多而无坎，则亢旱炎炎。冬占坎多而无离，则雨雪飘飘。
                 </p>
@@ -568,21 +285,13 @@
                 <p>占坟墓以体为主，用为坟墓。体克用，葬之吉；用克体，葬之凶。体生用，葬之主冷退；用生体，葬之主兴隆，有荫益后嗣。体用比和，永为吉地，大宜安葬，葬之吉昌。</p>
             </div>
         </div>
-    </div>
-
-    <div class="accordion block explain" id="万物类占" hidden>
-        <p class="center mb-3"><strong>八卦万物类占</strong></p>
-        <div class="accordion-item" id="g111" hidden>
-            <h2 class="accordion-header" id="headingOne">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-                    乾 ☰
-                </button>
-            </h2>
-            <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne"
-                data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+    </dialog>
+    <dialog id="guide-dialog" aria-labelledby="guide-title">
+        <header><h2 id="guide-title">八卦万物类象</h2></header>
+        <div id="万物类占">
+            <details id="g111" hidden>
+                <summary>乾 ☰</summary>
+                <pre>
 乾　卦
 
 一　金
@@ -643,20 +352,10 @@
 
 ［五味］：辛、辣。
                 </pre>
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item" id="g000" hidden>
-            <h2 class="accordion-header" id="headingTwo">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                    坤 ☷
-                </button>
-            </h2>
-            <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+            </details>
+            <details id="g000" hidden>
+                <summary>坤 ☷</summary>
+                <pre>
 坤　卦
 
 八　土
@@ -716,21 +415,11 @@
 ［五味］：甘。
 
 ［五色］：黄、黑。
-                    </pre>
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item" id="g001" hidden>
-            <h2 class="accordion-header" id="headingThree">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                    震 ☳
-                </button>
-            </h2>
-            <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree"
-                data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+                </pre>
+            </details>
+            <details id="g001" hidden>
+                <summary>震 ☳</summary>
+                <pre>
 震　卦
 
 四　木
@@ -788,20 +477,11 @@
 ［五味］：酸味。
 
 ［五色］：青、绿、碧。
-                    </pre>
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item" id="g110" hidden>
-            <h2 class="accordion-header" id="heading4">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapse4" aria-expanded="false" aria-controls="collapse4">
-                    巽 ☴
-                </button>
-            </h2>
-            <div id="collapse4" class="accordion-collapse collapse" aria-labelledby="heading4" data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+                </pre>
+            </details>
+            <details id="g110" hidden>
+                <summary>巽 ☴</summary>
+                <pre>
 巽　卦
 
 五　木
@@ -861,20 +541,11 @@
 ［五味］：酸味。
 
 ［五色］：青、绿、碧、洁白。
-                    </pre>
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item" id="g010" hidden>
-            <h2 class="accordion-header" id="heading5">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapse5" aria-expanded="false" aria-controls="collapse5">
-                    坎 ☵
-                </button>
-            </h2>
-            <div id="collapse5" class="accordion-collapse collapse" aria-labelledby="heading5" data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+                </pre>
+            </details>
+            <details id="g010" hidden>
+                <summary>坎 ☵</summary>
+                <pre>
 坎　卦
 
 六　水
@@ -934,20 +605,11 @@
 ［五味］：咸、酸。
 
 ［五色］：黑。
-                    </pre>
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item" id="g101" hidden>
-            <h2 class="accordion-header" id="heading6">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapse6" aria-expanded="false" aria-controls="collapse6">
-                    离 ☲
-                </button>
-            </h2>
-            <div id="collapse6" class="accordion-collapse collapse" aria-labelledby="heading6" data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+                </pre>
+            </details>
+            <details id="g101" hidden>
+                <summary>离 ☲</summary>
+                <pre>
 离　卦
 
 三　火
@@ -1007,20 +669,11 @@
 ［五色］：赤、紫、红。
 
 ［五味］：苦。
-                    </pre>
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item" id="g100" hidden>
-            <h2 class="accordion-header" id="heading7">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapse7" aria-expanded="false" aria-controls="collapse7">
-                    艮 ☶
-                </button>
-            </h2>
-            <div id="collapse7" class="accordion-collapse collapse" aria-labelledby="heading7" data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+                </pre>
+            </details>
+            <details id="g100" hidden>
+                <summary>艮 ☶</summary>
+                <pre>
 艮　卦
 
 七　土
@@ -1080,20 +733,11 @@
 ［五色］：黄。
 
 ［五味］：甘。
-                    </pre>
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item" id="g011" hidden>
-            <h2 class="accordion-header" id="heading8">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapse8" aria-expanded="false" aria-controls="collapse8">
-                    兑 ☱
-                </button>
-            </h2>
-            <div id="collapse8" class="accordion-collapse collapse" aria-labelledby="heading8" data-bs-parent="#万物类占">
-                <div class="accordion-body">
-                    <pre>
+                </pre>
+            </details>
+            <details id="g011" hidden>
+                <summary>兑 ☱</summary>
+                <pre>
 兑　卦
 
 二　金
@@ -1153,30 +797,10 @@
 ［五色］：白。
 
 ［五味］：辛辣。
-                    </pre>
-                </div>
-            </div>
+                </pre>
+            </details>
         </div>
-
-
-
-
-    </div>
-
-    <!-- <br>
-    <div class="text-center mt-auto text-muted mx-3">
-        <hr>
-        <p>此程序由 <a href="https://github.com/Hsiao-Feng/">Hsiao Feng</a> 编写，文本解读内容取自邵雍所撰《梅花易数》。</p>
-        <p>此为开源作品，源码可以在 <a href="https://github.com/Hsiao-Feng/MeiHuaYiShu-Analysis">GitHub</a> 获取，以 <a
-                href="https://github.com/Hsiao-Feng/MeiHuaYiShu-Analysis/blob/main/LICENSE">MIT License</a> 授权。</p>
-    </div>
-    <br> -->
-    <div class="saved-cases">
-        <p class="center mb-3"><strong>本地卦例</strong></p>
-        <div id="saved-cases-list"></div>
-    </div>
-    <br>
-    <script src="meihua.js?20220611"></script>
+    </dialog>
+    <noscript>请启用 JavaScript 以使用起卦工具。</noscript>
 </body>
-
 </html>

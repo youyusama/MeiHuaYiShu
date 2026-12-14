@@ -1,0 +1,533 @@
+/* 三种风格共用表单、卦象和卦例。 */
+:root {
+    --song: "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", SimSun, "AR PL SungtiL GB", "AR PL Mingti2L Big5", serif;
+    --kai: STKaiti, KaiTi, "Kaiti SC", "AR PL KaitiM GB", var(--song);
+    --gutter: clamp(16px, 5vw, 64px);
+    --width: min(1080px, 100% - 2 * var(--gutter));
+    --yao: 68px;
+    --ground: #f2ede1;
+    --sheet: #fffcf5;
+    --text: #27251f;
+    --secondary: #6e6254;
+    --accent: #aa3728;
+    --on-accent: #fffaf0;
+    --rule: #e1d6c2;
+    --soft: #f5efe4;
+    --round: 4px;
+    color-scheme: light;
+    background: var(--ground);
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Droid Sans Fallback", sans-serif;
+}
+:root.jade {
+    --gutter: clamp(16px, 4vw, 60px);
+    --ground: #edf4f2;
+    --sheet: #fff;
+    --text: #173c39;
+    --secondary: #526d6b;
+    --accent: #087c70;
+    --on-accent: #fff;
+    --rule: #d8e6e2;
+    --soft: #eff7f4;
+    --round: 9px;
+    --yao: clamp(50px, 6.6vw, 68px);
+}
+:root.night {
+    color-scheme: dark;
+    --ground: #0b1427;
+    --text: #f6edda;
+    --secondary: #c0c9db;
+    --accent: #edc98a;
+    --on-accent: #382909;
+    --rule: #c8b58c42;
+    --sheet: #141f35;
+    --soft: #ffffff0b;
+    --round: 5px;
+    --yao: 58px;
+}
+* { box-sizing: border-box }
+.symbols, .hills, .dial, .jade-mark, .orbit, .seal,
+.mast .library, .method h2 { display: none }
+body { position: relative; margin: 0; min-height: 100vh; isolation: isolate; padding-bottom: 32px }
+h1, h2, p { margin: 0 }
+h1, h2 { font: 600 20px/1.4 var(--song); letter-spacing: .08em }
+svg {
+    width: 17px; height: 17px; flex: none; stroke: currentColor;
+    fill: none; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round;
+}
+button, input, textarea, select {
+    font: inherit; color: inherit; border: 0; padding: 0; margin: 0;
+    background: transparent; border-radius: var(--round);
+}
+input[type=text], select, textarea {
+    min-width: 0; min-height: 42px; background: var(--sheet);
+    border: 1px solid var(--rule); padding: 7px 12px; font-size: 14px;
+}
+input::placeholder { color: var(--secondary); opacity: .8 }
+button, select, summary, .pick label { cursor: pointer }
+button, .reading .current {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 7px; min-height: 40px; color: var(--secondary); font-size: 14px;
+    line-height: 1.4; white-space: nowrap;
+}
+button:disabled { opacity: .54; cursor: default }
+button:enabled:hover, .theme-picker:hover, .pick label:hover, summary:hover { color: var(--accent) }
+:focus-visible, .pick label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
+button:enabled:active { opacity: .8 }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none }
+.mast, .desk { width: var(--width); margin: auto }
+.mast, .mast h1, .toolbar, .pick, .choices, .reading, .caption, .caption-text, #result-tools {
+    display: flex; align-items: center;
+}
+.mast { height: 70px; justify-content: space-between }
+.mast h1 { gap: 10px; font-size: 23px; white-space: nowrap }
+.toolbar { gap: 24px }
+.theme-picker {
+    display: inline-grid; position: relative; color: var(--text);
+    border-radius: var(--round); background: var(--sheet); font-size: 14px;
+}
+.theme-picker svg { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none }
+.theme-picker svg:first-child { left: 12px; color: var(--accent) }
+.theme-picker svg:last-child { right: 8px; width: 15px }
+.theme-picker select {
+    appearance: none; width: 100%; min-height: 38px; padding: 7px 29px 7px 36px;
+    background: transparent; font-size: inherit;
+}
+.theme-picker option { color: var(--text); background: var(--sheet) }
+.moment {
+    display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center;
+    color: var(--secondary); font-size: 14px; letter-spacing: .05em; font-variant-numeric: tabular-nums;
+}
+.method { display: grid; align-items: center; gap: 14px }
+.pick { gap: clamp(16px, 3.8vw, 46px) }
+.pick label {
+    display: flex; align-items: center; justify-content: center; position: relative;
+    height: 44px; letter-spacing: .06em; white-space: nowrap; color: var(--secondary);
+}
+.pick label:has(:checked) { color: var(--accent) }
+.pick input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.pick svg { margin-right: 7px }
+.choices { justify-content: center; gap: 16px }
+.choices label { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--secondary); white-space: nowrap }
+.choices select { color: var(--text); min-width: 96px }
+.question { display: flex; align-items: center; gap: 14px; font-size: 14px; white-space: nowrap; color: var(--secondary) }
+.question input { flex: 1; color: var(--text); width: 100% }
+.cast {
+    min-height: 46px; width: 100%; padding: 0 20px; gap: 10px;
+    color: var(--on-accent); background: var(--accent); font-size: 16px; font-weight: 600; letter-spacing: .2em;
+}
+.cast:enabled:hover { color: var(--on-accent); filter: brightness(1.09) }
+.analysis { display: flex; flex-direction: column-reverse; min-width: 0 }
+.reading { justify-content: center; gap: clamp(24px, 5vw, 65px); min-height: 68px }
+.reading .current { display: none }
+.reading button { font-size: 14px }
+#before-cast {
+    display: grid; align-content: center; justify-items: center; gap: 24px;
+    padding: 40px 0; min-height: 220px; text-align: center;
+}
+#mode-hint { font-size: 14px; color: var(--secondary); letter-spacing: .04em }
+.trigrams {
+    display: grid; grid-template-columns: repeat(8, 1fr);
+    gap: 24px; width: min(100%, 590px); justify-items: center;
+}
+.trigrams span { display: grid; justify-items: center; gap: 10px; font: 16px/1.3 var(--song); color: var(--secondary) }
+.trigrams .lines { width: 34px; gap: 4px }
+.trigrams .lines b { height: 4px }
+.caption { justify-content: space-between; gap: 10px; min-height: 58px }
+.caption-text { gap: 14px; white-space: nowrap }
+#cast-info { color: var(--secondary); font-size: 13px; font-variant-numeric: tabular-nums }
+#result-tools { gap: 20px }
+#copy-prompt {
+    color: var(--accent); border: 1px solid currentColor; padding: 0 13px;
+    min-width: 115px; font-weight: 500;
+}
+#copy-prompt:hover { background: var(--soft) }
+#save-case { min-width: 80px }
+#result-tools .success { color: var(--accent); font-weight: 600 }
+.triad { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: center; padding: 19px 0 28px }
+.gua { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px }
+.gua + .gua::before {
+    content: ""; position: absolute; left: 0; top: 5%; height: 90%; width: 1px;
+    background: linear-gradient(transparent, var(--rule) 24% 76%, transparent);
+}
+.gua-kind { display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: .14em; color: var(--secondary) }
+.gua:first-child .gua-kind { color: var(--accent) }
+.figure { display: grid; grid-template-columns: var(--yao) auto; align-items: center; gap: 15px; text-align: left }
+.lines { display: flex; flex-direction: column; width: var(--yao); gap: 5px }
+.lines b { display: block; position: relative; height: 7px; background: currentColor }
+.lines b:nth-child(4) { margin-top: 4px }
+.lines b.yin { background: linear-gradient(to right,currentColor 43%,transparent 43% 57%,currentColor 57%) }
+.lines b.moving { color: var(--accent) }
+.moving::before {
+    content: ""; width: 5px; height: 5px; position: absolute; right: calc(100% + 7px); top: 50%;
+    transform: translateY(-50%); border-radius: 50%; border: 1.3px solid currentColor;
+}
+.components {
+    display: flex; flex-direction: column; justify-content: space-around; height: 100%;
+    font-size: 15px; font-weight: 600; letter-spacing: .05em; white-space: nowrap;
+}
+.wx-metal { color: #ef9104 }
+.wx-wood { color: #07e930 }
+.wx-water { color: #2e83f6 }
+.wx-fire { color: #d30505 }
+.wx-earth { color: #8b6d03 }
+.gua-name { font: 500 22px/1.35 var(--song); letter-spacing: .12em; padding-left: .12em }
+.relation {
+    display: flex; align-items: center; justify-content: center; color: var(--secondary);
+    gap: clamp(12px, 3vw, 38px); font-size: 14px;
+}
+.relation span { display: flex; align-items: center; gap: 8px; white-space: nowrap }
+.relation em { font-style: normal; font-size: 12px; border: 1px solid var(--rule); border-radius: var(--round); padding: 0 4px; line-height: 1.55 }
+.relation span:last-child { color: var(--accent) }
+
+/* 水墨疏梅 */
+.ink .mast { height: 112px; padding-left: 2vw; align-items: start; padding-top: 29px }
+.ink .mast h1 { font: 600 clamp(39px, 5.7vw, 57px)/1.2 var(--kai); letter-spacing: .12em }
+.ink .theme-picker { box-shadow: 0 2px 8px #412f1712 }
+.ink .seal {
+    display: inline-block; writing-mode: vertical-rl; transform: rotate(4deg); background: var(--accent);
+    color: var(--on-accent); font: 500 13px/1.15 var(--kai); padding: 3px 2px; border-radius: 3px;
+    box-shadow: 0 0 0 1px var(--ground),0 0 0 2px var(--accent); letter-spacing: .05em;
+}
+.ink .settings { display: contents }
+.ink .moment { height: 76px; padding: 0 0 26px 2vw; gap: 2px 0; width: fit-content }
+.ink :is(#clock-time, #hour-name)::before { content: "·"; margin: 0 12px }
+.ink .desk { --pad: clamp(24px, 4.5vw, 58px); position: relative; --foot: 68px }
+.ink .desk::before {
+    content: ""; position: absolute; inset: 76px 0 var(--foot); z-index: -1;
+    border: 1px solid var(--rule); background: #fffcf5fa;
+    box-shadow: 0 7px 23px #4e36120c,0 2px 4px #4e361205; border-radius: 3px;
+}
+.ink .desk::after {
+    content: ""; position: absolute; inset: 83px 7px calc(var(--foot) + 7px); pointer-events: none;
+    --line: linear-gradient(var(--rule),var(--rule));
+    background:
+        var(--line) left top, var(--line) left bottom, var(--line) right top, var(--line) right bottom,
+        var(--line) left top, var(--line) left bottom, var(--line) right top, var(--line) right bottom;
+    background-repeat: no-repeat; background-size: 15px 1px,15px 1px,15px 1px,15px 1px,1px 15px,1px 15px,1px 15px,1px 15px;
+}
+.ink .method {
+    margin: 0 var(--pad); padding: 20px 0; border-bottom: 1px solid var(--rule);
+    grid-template-columns: minmax(0,1fr) clamp(115px,15vw,150px);
+}
+.ink .pick label { font: 600 16px/1.4 var(--song) }
+.ink .pick label:has(:checked)::after, .night .pick label:has(:checked)::after {
+    content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--accent);
+}
+.ink .action { grid-column: 2; grid-row: 1 }
+.ink .choices, .ink .question { grid-column: 1/-1 }
+.ink .cast { font: 600 18px/1.3 var(--song); box-shadow: inset 0 0 0 2px var(--accent),inset 0 0 0 3px #fff7e143 }
+.ink .question input { background: #f7f3eb; border-color: transparent }
+.ink #result, .ink #before-cast { margin: 0 var(--pad) }
+.ink .caption { margin-top: 8px }
+.ink .caption h2::before { content: ""; display: inline-block; width: 3px; height: .9em; margin-right: 10px; background: var(--accent); vertical-align: -1px }
+.ink .gua-kind { font: 16px/1.35 var(--song) }
+.ink .gua-kind::before, .ink .gua-kind::after { content: ""; width: 16px; height: 1px; background: var(--rule) }
+.ink .relation { min-height: 60px; border-top: 1px solid var(--rule) }
+.ink .relation span + span::before { content: ""; height: 12px; width: 1px; background: var(--rule); margin-right: calc(clamp(12px,3vw,38px) - 8px) }
+.ink .reading { min-height: var(--foot) }
+
+/* 青瓷双栏 */
+.jade .landscape { display: none }
+.jade .mast {
+    background: var(--sheet); box-shadow: 0 1px var(--rule);
+    padding: 0 calc((100% - var(--width)) / 2); width: 100%;
+}
+.jade h1, .jade h2 { font-family: inherit; letter-spacing: .04em }
+.jade .mast h1 { font-size: 21px }
+.jade-mark { position: relative; width: 31px; height: 31px; border-radius: 50%; background: var(--accent) }
+.jade-mark::after {
+    content: ""; position: absolute; inset: 8px 7px;
+    background: linear-gradient(white,white) top,linear-gradient(90deg,white 40%,transparent 40% 60%,white 60%) center,linear-gradient(white,white) bottom;
+    background-size: 100% 3px; background-repeat: no-repeat;
+}
+.jade .jade-mark, .jade .hills { display: block }
+:is(.jade,.night) .mast .library { display: inline-flex }
+:is(.jade,.night) .reading .library { display: none }
+.jade .desk {
+    display: grid; grid-template-columns: minmax(240px,32%) minmax(0,1fr);
+    gap: clamp(16px,2.2vw,28px); padding-top: clamp(32px,6vh,80px);
+}
+.jade .desk > section {
+    background: var(--sheet); min-height: 480px; border-radius: 17px; overflow: hidden;
+    box-shadow: 0 2px 16px #16423e07; border: 1px solid var(--rule); display: flex; flex-direction: column;
+}
+.jade .moment {
+    position: relative; isolation: isolate; background: #d4eee8;
+    padding: 24px 8%; color: var(--text); font-size: 13px; letter-spacing: normal;
+    grid-template-areas: "date date" "clock hour" "lunar lunar"; gap: 6px 10px;
+}
+.jade #solar-time { grid-area: date }
+.jade #lunar-time { grid-area: lunar }
+.jade #clock-time { grid-area: clock; font: 500 clamp(31px,3.2vw,40px)/1.3 Arial,sans-serif; letter-spacing: -.035em }
+.jade #hour-name {
+    grid-area: hour; font-size: 12px; background: #ffffffbd; color: var(--accent);
+    padding: 2px 8px; border-radius: 20px; justify-self: start;
+}
+.jade .method { display: flex; flex-direction: column; align-items: stretch; flex: 1; padding: 24px 8%; gap: 12px }
+.jade .method h2, .jade .question span { display: block; color: var(--text); font-size: 14px; font-weight: 600 }
+.jade .pick { gap: 0; background: var(--soft); border-radius: var(--round); padding: 4px }
+.jade .pick label { flex: 1; font-size: 14px; height: 36px; border-radius: 6px }
+.jade .pick label:has(:checked) { background: var(--sheet); box-shadow: 0 1px 6px #15372f1c; font-weight: 600 }
+.jade .pick :is(span,svg) { display: none }
+.jade .choices { gap: 6px }
+.jade .choices label { flex: 1; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; font-size: 13px }
+.jade .choices select { min-width: 0; padding: 4px 0; font-size: 14px; text-align: center }
+.jade .question { flex-direction: column; align-items: stretch; gap: 10px; margin: 10px 0 16px }
+.jade .action { margin-top: auto }
+.jade .analysis { padding: 0 clamp(22px,3vw,40px) 27px }
+.jade .reading { gap: 0; justify-content: space-between; border-bottom: 1px solid var(--rule) }
+.jade .reading .current {
+    display: inline-flex; color: var(--accent); font-weight: 600; min-height: 68px;
+    border-bottom: 3px solid currentColor; margin-bottom: -1px;
+}
+.jade :is(#before-cast, #result, .result-view) { flex: 1 }
+.jade #result, .jade .result-view { display: flex; flex-direction: column }
+.jade #before-cast { gap: 30px }
+.jade .trigrams { grid-template-columns: repeat(4,1fr); max-width: 430px; gap: 32px }
+.jade .caption { margin-top: 12px }
+.jade .caption h2 { font-size: 18px }
+.jade .triad { flex: 1; padding: 20px 0 32px }
+.jade .gua { gap: 18px }
+.jade .gua-kind { background: var(--soft); border-radius: 20px; padding: 4px 12px; font-size: 13px; letter-spacing: .04em }
+.jade .gua:first-child .gua-kind { background: var(--accent); color: var(--on-accent) }
+.jade .gua + .gua::before { display: none }
+.jade .figure { gap: 10px }
+.jade .lines b { border-radius: 1px }
+.jade .gua-name { font-family: inherit; font-weight: 600; font-size: 19px; letter-spacing: .05em }
+.jade .relation { background: var(--soft); border-radius: var(--round); min-height: 62px; gap: clamp(14px,2.6vw,32px); color: var(--text) }
+.jade .relation em { background: var(--sheet); border-color: transparent; color: var(--secondary); border-radius: 5px }
+.jade .relation span:last-child { font-weight: 600 }
+
+/* 月夜观象 */
+.night .landscape { height: 410px }
+.night .mast { height: 60px }
+.night .mast h1 { color: var(--accent); font: 500 24px/1 var(--kai) }
+.night .orbit { display: inline-block; width: 22px; height: 22px }
+.night .theme-picker { background: #0b142799 }
+.night .settings {
+    display: grid; grid-template-columns: 1fr 222px 1fr; grid-template-rows: 111px 111px;
+    justify-items: center; align-items: center;
+}
+.night .moment, .night .method { display: contents }
+.night #clock-time, .night #hour-name {
+    font: 500 33px/1.25 var(--song); letter-spacing: .1em; color: var(--text); align-self: end;
+}
+.night #clock-time { font-family: Georgia,serif; font-variant-numeric: tabular-nums; letter-spacing: .04em }
+.night #solar-time, .night #lunar-time { align-self: start; font-size: 14px; padding-top: 7px }
+.night #clock-time { grid-column: 1; grid-row: 1 }
+.night #solar-time { grid-column: 1; grid-row: 2 }
+.night #hour-name { grid-column: 3; grid-row: 1 }
+.night #lunar-time { grid-column: 3; grid-row: 2 }
+.night .action { grid-column: 2; grid-row: 1/3; position: relative; width: 100%; aspect-ratio: 1; display: grid; place-items: center }
+.night .dial { display: block }
+.night .cast {
+    position: relative; width: 42%; height: 42%; border-radius: 50%; padding: 0 0 0 .1em;
+    background: radial-gradient(circle at 38% 30%,#fff6d9 0,#fce8bf 40%,var(--accent) 84%);
+    font: 600 25px/1.4 var(--kai); letter-spacing: .1em;
+    box-shadow: 0 0 22px #ffcb762e,0 0 64px #ffc9722b,inset 0 0 12px #f3ad5a44;
+}
+.night .cast svg { display: none }
+.night .pick { grid-column: 1/-1; justify-content: center; margin: 6px auto 17px; gap: 5vw }
+.night .pick label:has(:checked)::after { height: 1px; background: linear-gradient(90deg,transparent,var(--accent),transparent) }
+.night .choices { grid-column: 1/-1; padding-bottom: 18px }
+.night .question { grid-column: 1/-1; width: min(100%, 590px); margin-bottom: 22px }
+.night .analysis { padding: 6px min(3vw,38px) 0; border-top: 1px solid var(--rule) }
+.night .caption h2 { font-weight: 500 }
+.night .triad { padding: 16px 0 22px }
+.night .gua { display: grid; grid-template-columns: auto auto; gap: 4px clamp(13px,2vw,28px); justify-content: center; text-align: left }
+.night .gua-kind { grid-column: 2; align-self: end }
+.night .figure { grid-row: 1/3; grid-column: 1; gap: 10px }
+.night .gua-name { font-weight: 500; letter-spacing: .06em; padding: 0; align-self: start; font-size: 21px }
+.night .figure .lines b { height: 6px }
+.night .relation { padding: 12px 0 20px }
+.night .reading { border-top: 1px solid var(--rule); min-height: 56px }
+.night #before-cast { min-height: 180px }
+
+/* 弹窗和长文 */
+body:has(dialog[open]) { overflow: hidden }
+dialog {
+    width: min(680px, 100% - 32px); max-height: 82vh; max-height: 82dvh;
+    color: var(--text); background: var(--sheet); padding: 0 clamp(18px,3vw,36px) 28px;
+    border-radius: max(10px,var(--round)); border: 1px solid var(--rule); box-shadow: 0 12px 72px #171c2852;
+    overscroll-behavior: contain; line-height: 1.9; overflow-wrap: anywhere;
+}
+dialog::backdrop { background: #11172166; backdrop-filter: blur(4px) }
+dialog header {
+    display: flex; align-items: center; position: sticky; top: 0; z-index: 1; gap: 16px; padding: 14px 0;
+    margin-bottom: 18px; background: var(--sheet); border-bottom: 1px solid var(--rule);
+}
+dialog h2 { font-size: 19px }
+dialog .close { margin-left: auto; min-width: 38px; background: var(--soft) }
+dialog .close svg { width: 20px; height: 20px }
+dialog p + p, dialog textarea { margin-top: 1em }
+dialog .stamp, .empty, .saved-case-text :is(small,p) { color: var(--secondary); font-size: 14px }
+dialog textarea { width: 100%; resize: vertical; line-height: 1.7 }
+summary { padding: 9px 0; color: var(--accent); font-size: 17px }
+details + details { border-top: 1px solid var(--rule) }
+pre { white-space: pre-wrap; font: inherit; tab-size: 4 }
+.saved-case-item, .saved-case-actions, .saved-cases-pagination { display: flex; align-items: center; gap: 10px }
+.saved-case-item { justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--rule) }
+.saved-case-actions button, .saved-cases-pagination button { min-width: 48px; color: var(--accent) }
+.saved-case-actions .remove { color: var(--secondary) }
+.saved-case-actions .remove:hover { color: #cc413c }
+.saved-cases-pagination { padding-top: 16px; gap: 18px; justify-content: center }
+
+@media (max-width: 900px) {
+    .jade .figure, .night .figure { gap: 8px }
+    .jade .components, .night .components { font-size: 14px }
+    .night .gua { column-gap: 11px }
+    .night .gua-name { font-size: 18px }
+    .jade .relation { font-size: 13px; gap: 14px }
+    .jade .relation span { gap: 5px }
+    .jade .trigrams { gap: 26px }
+    .jade .reading svg { display: none }
+    .jade #result-tools { gap: 12px }
+    .jade #cast-info { display: none }
+}
+@media (max-width: 740px) {
+    :root, :root.jade, :root.night {
+        --gutter: clamp(12px,4vw,25px);
+        --yao: clamp(43px,10vw,60px);
+    }
+    body { padding-bottom: 18px }
+    .toolbar { gap: 16px }
+    .mast, .night .mast { height: 56px }
+    .mast h1, .jade .mast h1, .night .mast h1 { font-size: 20px; gap: 7px }
+    .theme-picker select { font-size: 13px; min-height: 36px; padding: 6px 24px 6px 30px }
+    .theme-picker svg:first-child { left: 9px; width: 15px }
+    .theme-picker svg:last-child { right: 6px; width: 13px }
+    .pick svg { margin-right: 5px }
+    .ink .mast { height: 92px; padding-top: 25px }
+    .ink .moment { font-size: 13px; height: 68px; padding-bottom: 22px }
+    .ink .desk { --pad: 4vw; --foot: 62px }
+    .ink .desk::before { top: 68px }
+    .ink .desk::after { top: 75px }
+    .ink .method { grid-template-columns: 1fr 95px; gap: 10px; padding: 12px 0 }
+    .ink .pick label, .night .pick label { font-size: 14px }
+    .ink .cast { padding: 0 10px; font-size: 16px; min-height: 44px }
+    .choices, .jade .choices { width: 100%; gap: 9px }
+    .choices label, .jade .choices label { flex: 1; flex-direction: column; align-items: stretch; gap: 4px; font-size: 13px; min-width: 0 }
+    .choices select, .jade .choices select { min-width: 0; padding: 6px; font-size: 15px; text-align: center }
+    .question, .jade .question { font-size: 13px; gap: 9px }
+    .question input { height: 40px; min-height: 40px; padding-inline: 10px }
+    #before-cast { gap: 21px; padding: 28px 0; min-height: 0 }
+    .trigrams, .jade .trigrams { max-width: 390px; grid-template-columns: repeat(4,1fr); gap: 21px 12px }
+    .trigrams span { gap: 6px; font-size: 14px }
+    .trigrams .lines { width: 29px; gap: 3px }
+    .trigrams .lines b { height: 3px }
+    #mode-hint { font-size: 13px }
+    .caption { min-height: 50px }
+    .caption-text { gap: 9px }
+    .caption h2 { font-size: 18px }
+    #result-tools { gap: 14px }
+    #result-tools button { min-height: 36px; font-size: 13px; gap: 5px }
+    #copy-prompt { padding: 0 9px; min-width: 108px }
+    #save-case { min-width: 73px }
+    .triad { padding: 12px 0 18px }
+    .gua, .jade .gua, .night .gua { display: flex; gap: 11px }
+    .night .gua-kind, .night .gua-name { align-self: center }
+    .figure, .jade .figure, .night .figure { gap: clamp(5px,1.8vw,10px) }
+    .components, .jade .components, .night .components { font-size: 13px; letter-spacing: 0 }
+    .figure .lines b { height: 6px }
+    .moving::before { right: calc(100% + 4px); width: 4px; height: 4px }
+    .gua-name, .jade .gua-name, .night .gua-name { font-size: 18px; letter-spacing: .04em }
+    .relation, .jade .relation { gap: 3vw; font-size: 13px }
+    .relation span { gap: 5px }
+    .ink .relation span + span::before { margin-right: 1vw }
+    .reading { gap: 4vw }
+    .reading button, .reading .current { gap: 5px; font-size: 13px }
+    .jade-mark { transform: scale(.8) }
+    .jade .desk { padding-top: 14px; grid-template-columns: minmax(0,1fr); gap: 14px }
+    .jade .desk > section { min-height: 0; border-radius: 13px }
+    .jade .moment {
+        grid-template-areas: "clock hour date" "clock hour lunar";
+        padding: 15px 4vw; gap: 0 10px; font-size: 12px;
+    }
+    .jade #clock-time { font-size: clamp(22px,6.2vw,30px) }
+    .jade #hour-name { margin-right: 2vw }
+    .jade .method { display: grid; grid-template-columns: 1fr 24%; gap: 10px; padding: 14px 4vw }
+    .jade .method h2 { display: none }
+    .jade .action { grid-row: 1; grid-column: 2 }
+    .jade .cast { padding: 0; min-height: 44px }
+    .jade .cast svg { display: none }
+    .jade .choices { grid-column: 1/-1 }
+    .jade .question { grid-column: 1/-1; flex-direction: row; align-items: center; margin: 0 }
+    .jade .question span { font-size: 13px }
+    .jade .desk .analysis { padding: 0 4vw 14px }
+    .jade .reading { min-height: 48px; gap: 0 }
+    .jade .reading .current { min-height: 48px }
+    .jade .caption { margin-top: 6px }
+    .jade .caption h2 { font-size: 17px }
+    .jade .triad { padding: 10px 0 17px }
+    .jade .relation { min-height: 46px }
+    .night .settings { grid-template-columns: 1fr 186px 1fr; grid-template-rows: 93px 93px }
+    .night #clock-time, .night #hour-name { font-size: 23px }
+    .night #solar-time, .night #lunar-time { font-size: 12px; letter-spacing: 0 }
+    .night .analysis { padding-inline: 1vw }
+    .night .question { margin-bottom: 14px }
+    .night .pick { margin: 9px auto 14px }
+    .night .cast { font-size: 22px }
+}
+@media (max-width: 530px) {
+    .ink .mast { height: 85px; padding-top: 16px }
+    .ink .mast h1 { font-size: clamp(29px,8vw,39px); gap: 6px; letter-spacing: .08em; padding-top: 14px }
+    .ink .seal { font-size: 11px }
+    .ink .moment { font-size: 12px; letter-spacing: normal; height: 75px; padding-bottom: 28px }
+    .ink :is(#clock-time, #hour-name)::before { margin: 0 7px }
+    .ink .desk::before { top: 75px }
+    .ink .desk::after { top: 82px }
+    .ink .method { grid-template-columns: minmax(0,1fr); gap: 11px; padding: 6px 0 14px }
+    .ink .pick { justify-content: space-between; gap: 0 }
+    .ink .action { grid-row: auto; grid-column: auto }
+    .ink .caption { margin-top: 6px }
+    #cast-info { display: none }
+    .ink .gua-kind { gap: 5px; font-size: 14px }
+    .ink .gua-kind::before, .ink .gua-kind::after { width: 9px }
+    .ink .relation span + span::before { display: none }
+    .ink .relation { min-height: 51px; justify-content: space-evenly }
+    .relation, .jade .relation { font-size: 12px }
+    .gua-name, .jade .gua-name, .night .gua-name { font-size: 17px; letter-spacing: 0; padding: 0 }
+    .ink .reading { gap: 0; justify-content: space-around }
+    .ink .reading svg, .mast .library span { display: none }
+    .mast .library { min-width: 40px }
+    .mast .library svg { width: 20px; height: 20px }
+    .toolbar { gap: 5px }
+    .night .settings { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto }
+    .night .action { grid-column: 1/-1; grid-row: 1; width: 170px }
+    .night #clock-time, .night #hour-name { grid-row: 2; font-size: 20px }
+    .night #solar-time, .night #lunar-time { grid-row: 3; padding-top: 1px }
+    .night #hour-name, .night #lunar-time { grid-column: 2 }
+    .night .pick { gap: 5vw }
+    .night .pick label { font-size: 13px }
+    .night .pick svg { width: 15px }
+    .night .reading { gap: 0; justify-content: space-between }
+    .night .triad { padding: 14px 0 12px }
+    .night .relation { padding-bottom: 15px }
+    dialog { font-size: 15px }
+    dialog header { gap: 10px }
+    dialog h2 { font-size: 17px }
+    dialog header select { padding: 4px 8px }
+    .saved-case-item { align-items: start }
+    .saved-case-actions { flex-direction: column; gap: 0 }
+}
+@media (max-width: 365px) {
+    :root, :root.jade, :root.night { --gutter: 10px }
+    .pick svg, .night .reading svg, #save-case svg { display: none }
+    #save-case { min-width: 54px }
+    #result-tools { gap: 10px }
+    .gua-name, .jade .gua-name, .night .gua-name { font-size: 16px }
+    .relation, .jade .relation { gap: 7px }
+    .relation span, .jade .relation span { gap: 3px }
+    .relation em { padding: 0 3px }
+    .reading button, .reading .current { font-size: 12px }
+    .jade .moment { column-gap: 6px }
+    .jade #hour-name { margin-right: 0 }
+    .jade .mast h1, .night .mast h1 { font-size: 18px; gap: 4px }
+}
+@media (pointer: coarse) {
+    button, #result-tools button, select, .choices select, .jade .choices select, .theme-picker select, input[type=text] { min-height: 44px }
+    .choices select, .jade .choices select, input[type=text] { font-size: 16px }
+    .jade .pick label { height: 44px }
+}
+[hidden] { display: none !important }
